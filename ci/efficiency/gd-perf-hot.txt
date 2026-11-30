@@ -1,0 +1,16 @@
+# Runtime scripts checked by gs-ci scripts/check-gd-perf.py (tools/gd_perf_lint.py).
+# One fnmatch glob per line over tracked paths. Baseline: ci/efficiency/gd-perf.tsv (shrink only).
+addons/gs_procedural_generation/core/gs_procgen_doc.gd
+addons/gs_procedural_generation/core/gs_procgen_pipeline.gd
+addons/gs_procedural_generation/core/gs_procgen_random.gd
+addons/gs_procedural_generation/core/gs_procgen_step.gd
+addons/gs_procedural_generation/gs_procedural_generation_plugin.gd
+addons/gs_procedural_generation/runtime/gs_procgen_runner.gd
+addons/gs_procedural_generation/steps/gs_procgen_cave.gd
+addons/gs_procedural_generation/steps/gs_procgen_connect.gd
+addons/gs_procedural_generation/steps/gs_procgen_markers.gd
+addons/gs_procedural_generation/steps/gs_procgen_rooms.gd
+addons/gs_procedural_generation/steps/gs_procgen_validate.gd
+
+# Run once or per event (specs, validation, parsing, serialization), not per frame:
+cold+: ^(from_.*|to_.*|describe.*|specs|cvar_specs|set_cvar|follow_cvars|validate.*|parse_.*|_parse_.*|serialize.*|deserialize.*|save.*|_save.*|open.*|close.*|start.*|stop.*|connect.*|disconnect.*)$
