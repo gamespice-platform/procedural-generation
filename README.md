@@ -1,4 +1,4 @@
-[![Procedural Generation - GameSpice addon](docs/banner.png)](https://moddingcommunity.com/a/44-gs-procedural-generation)
+[![Procedural Generation - GameSpice addon](https://raw.githubusercontent.com/gamespice-platform/procedural-generation/main/docs/banner.png)](https://moddingcommunity.com/a/44-gs-procedural-generation)
 
 Generated levels as an ordered pipeline of deterministic steps, with a validator that rejects maps nobody could finish.
 
