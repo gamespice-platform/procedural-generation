@@ -9,12 +9,27 @@ The pipeline produces a document (`GSProcGenDoc`: a grid, rooms, links and marke
 - One generator serves 2D (tiles) and 3D (extruded).
 - Generation can be spread over several frames.
 
-## Install
+## What it does
+
+| Feature | State |
+| --- | --- |
+| Ordered, seeded pipeline of steps (`GSProcGenPipeline`) | Works |
+| Steps: rooms, cellular caves, connection with extra loops, markers | Works |
+| Validator that refuses unplayable maps (`GSProcGenValidate`) | Works |
+| Generation spread over frames on the main thread, so web exports work | Works |
+| Named random streams and debugging output | Works |
+
+## Install / Getting started
 
 1. Copy `addons/gs_procedural_generation/` and [GameSpice Core](https://github.com/gamespice-platform/core)'s `addons/gs_core/` into your project.
 2. Enable it in *Project > Project Settings > Plugins*.
 
 Only GameSpice Core is required.
+
+```bash
+git clone https://github.com/gamespice-platform/procedural-generation
+cp -r procedural-generation/addons/gs_procedural_generation your-project/addons/   # then enable the plugin; copy gs_core too
+```
 
 ## Use
 
