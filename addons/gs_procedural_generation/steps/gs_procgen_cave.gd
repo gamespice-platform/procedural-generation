@@ -17,6 +17,11 @@ extends GSProcGenStep
 ## one, which biases every feature to the right and is invisible in a screenshot. Two
 ## buffers, swapped.
 
+const Native := preload("../core/gs_procgen_native.gd")
+
+## The rule gs-sim takes over; a subclass that overrides it keeps the script's passes.
+const RULE: PackedStringArray = ["_solid_neighbours"]
+
 ## Fraction of cells that start solid.
 @export_range(0.0, 1.0, 0.01) var fill_chance: float = 0.45
 
@@ -47,7 +52,12 @@ func apply(doc: GSProcGenDoc, stream: GSProcGenRandom) -> GSResult:
 				solid = true
 			doc.set_at(x, y, GSProcGenDoc.SOLID if solid else GSProcGenDoc.FLOOR)
 
-	for _i in range(iterations):
+	var script_passes := iterations
+	var kernel := Native.kernel(doc)
+	if kernel != null and not Native.overrides(self, GSProcGenCave, RULE):
+		doc.cells = kernel.call(&"smooth", doc.cells, doc.width, doc.height, iterations, birth_limit, death_limit, solid_border)  # perf-lint: allow dynamic_call GSSimProcgen is made through ClassDB (optional library)
+		script_passes = 0
+	for _i in range(script_passes):
 		# Written into a copy. Smoothing in place makes every cell see its left
 		# neighbour's new value and its right neighbour's old one, which drags every
 		# feature to one side -- and looks exactly like a plausible cave system.

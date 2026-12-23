@@ -19,6 +19,8 @@ extends GSProcGenStep
 ##
 ## Failing here is not a crash. [GSProcGenPipeline] catches it and tries another seed.
 
+const Native := preload("../core/gs_procgen_native.gd")
+
 ## The marker the flood starts from.
 @export var from_kind: StringName = &"spawn"
 
@@ -69,16 +71,12 @@ func apply(doc: GSProcGenDoc, _stream: GSProcGenRandom) -> GSResult:
 		)
 
 	var reached := doc.reachable_from(start)
-	var reachable := {}
+	var reachable: Dictionary[int, bool] = {}
 	for idx in reached:
 		reachable[idx] = true
 
-	var walkable := 0
-	for y in range(doc.height):
-		for x in range(doc.width):
-			if doc.is_walkable(x, y):
-				walkable += 1
-
+	var kernel := Native.kernel(doc)
+	var walkable := _walkable(doc, kernel)
 	if walkable > 0:
 		var fraction := float(reached.size()) / float(walkable)
 		if fraction < min_connected_fraction:
@@ -101,17 +99,38 @@ func apply(doc: GSProcGenDoc, _stream: GSProcGenRandom) -> GSResult:
 			)
 
 	if fill_unreachable:
-		var filled := 0
-		for y in range(doc.height):
-			for x in range(doc.width):
-				if not doc.is_walkable(x, y):
-					continue
-				if reachable.has(y * doc.width + x):
-					continue
-				doc.set_at(x, y, GSProcGenDoc.SOLID)
-				filled += 1
+		var filled := _seal(doc, kernel, reached, walkable, reachable)
 		if filled > 0:
 			doc.meta["unreachable_filled"] = filled
 
 	doc.meta["reachable_cells"] = reached.size()
 	return GSResult.success(null)
+
+
+func _walkable(doc: GSProcGenDoc, kernel: Object) -> int:
+	if kernel != null:
+		return kernel.call(&"walkable", doc.cells)  # perf-lint: allow dynamic_call GSSimProcgen is made through ClassDB (optional library)
+	var walkable := 0
+	for y in range(doc.height):
+		for x in range(doc.width):
+			if doc.is_walkable(x, y):
+				walkable += 1
+	return walkable
+
+
+## Fills the walkable cells outside [param reached] and answers how many. [param reachable] is the same set, keyed.
+func _seal(doc: GSProcGenDoc, kernel: Object, reached: PackedInt32Array, walkable: int, reachable: Dictionary[int, bool]) -> int:
+	if kernel != null:
+		if walkable > reached.size():
+			doc.cells = kernel.call(&"seal", doc.cells, reached)  # perf-lint: allow dynamic_call GSSimProcgen is made through ClassDB (optional library)
+		return walkable - reached.size()
+	var filled := 0
+	for y in range(doc.height):
+		for x in range(doc.width):
+			if not doc.is_walkable(x, y):
+				continue
+			if reachable.has(y * doc.width + x):
+				continue
+			doc.set_at(x, y, GSProcGenDoc.SOLID)
+			filled += 1
+	return filled

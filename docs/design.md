@@ -51,6 +51,8 @@ The design is counter-based and splittable by name, with 53 bits in a unit and a
 
 **Cellular automata smooths into a copy.** Reading the grid you are writing means a cell sees its left neighbour's new value and its right neighbour's old one, which drags every feature to one side, invisibly, because the result still looks like a plausible cave.
 
+**gs-sim runs the grid loops.** Smoothing, the flood and the seal go to `GSSimProcgen` through `core/gs_procgen_native.gd` when the library is installed; the random fill stays in script because every draw comes from the step's stream. Both paths give the same cells in the same order, so a peer without the library agrees on the fingerprint. A document or step that overrides one of the rules keeps the script.
+
 **Slicing is between steps, never inside one.** A step is the unit that leaves the document consistent; half a carving pass is a document with a partial room in it. The suite asserts the sliced and the blocking runs produce the **same fingerprint**, which makes slicing an implementation detail rather than a second code path.
 
 **Main thread, not a worker.** `GSPlatform.has_threads()` is false on most web templates. `GSProcGenRunner` slices inside `frame_budget_ms`, for the reason `GSScheduler` does.

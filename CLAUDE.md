@@ -18,6 +18,7 @@ Read the family [CLAUDE.md](../../CLAUDE.md) first; this file is only what is sp
 | Path | What |
 | --- | --- |
 | `core/gs_procgen_doc.gd` | `GSProcGenDoc`: grid, rooms, links, markers; `reachable_from`, `fingerprint`, `to_ascii` |
+| `core/gs_procgen_native.gd` | the smoothing, flood and seal loops in gs-sim's `GSSimProcgen` when installed; same fingerprint without it |
 | `core/gs_procgen_random.gd` | `GSProcGenRandom`: this addon's names over GameSpice Core's `GSRandomStream`, which draws every number; `core()` reaches the stream |
 | `core/gs_procgen_step.gd` | `GSProcGenStep`: one pass, the extension point |
 | `core/gs_procgen_pipeline.gd` | `GSProcGenPipeline`: steps, `validate()`, retries (`max_attempts`), `seed_source` |

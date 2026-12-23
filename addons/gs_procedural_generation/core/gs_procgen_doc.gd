@@ -40,6 +40,8 @@ const DOOR := 2
 const WATER := 3
 const HAZARD := 4
 
+const Native := preload("gs_procgen_native.gd")
+
 var width: int = 0
 var height: int = 0
 
@@ -143,6 +145,9 @@ func markers_of(kind: StringName) -> Array[Dictionary]:
 ## The engine of [GSProcGenValidate], and useful on its own to a builder that wants to
 ## place something "somewhere a player can get to".
 func reachable_from(from: Vector2i) -> PackedInt32Array:
+	var kernel := Native.kernel(self)
+	if kernel != null:
+		return kernel.call(&"flood", cells, width, height, from.x, from.y)  # perf-lint: allow dynamic_call GSSimProcgen is made through ClassDB (optional library)
 	var seen := PackedByteArray()
 	seen.resize(width * height)
 	var out := PackedInt32Array()
