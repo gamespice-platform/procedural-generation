@@ -23,24 +23,12 @@ extends RefCounted
 ## [b]It can be generated over several frames.[/b] A half-built document is data that is
 ## not finished; a half-built world is a world a player can walk into.
 
-## The four-way neighbourhood, typed.
-##
-## An untyped array literal iterated with `for d in [...]` gives a Variant, and `x + d.x`
-## is then a Variant too -- which is a parse ERROR under these projects' settings rather
-## than a warning, and the message names the variable rather than the literal that caused
-## it.
-const NEIGHBOURS: Array[Vector2i] = [
-	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)
-]
-
 ## What a cell is. A game may use the free values for its own.
 const SOLID := 0
 const FLOOR := 1
 const DOOR := 2
 const WATER := 3
 const HAZARD := 4
-
-const Native := preload("gs_procgen_native.gd")
 
 var width: int = 0
 var height: int = 0
@@ -112,17 +100,11 @@ func is_walkable(x: int, y: int) -> bool:
 
 
 func fill_rect(r: Rect2i, value: int) -> void:
-	for y in range(r.position.y, r.end.y):
-		for x in range(r.position.x, r.end.x):
-			set_at(x, y, value)
+	GSSimProcgen.fill_rect(self, r, value)
 
 
 func count_of(value: int) -> int:
-	var n := 0
-	for c in cells:
-		if c == value:
-			n += 1
-	return n
+	return cells.count(value)
 
 
 func add_marker(kind: StringName, cell: Vector2i, extra: Dictionary = {}) -> void:
@@ -145,35 +127,7 @@ func markers_of(kind: StringName) -> Array[Dictionary]:
 ## The engine of [GSProcGenValidate], and useful on its own to a builder that wants to
 ## place something "somewhere a player can get to".
 func reachable_from(from: Vector2i) -> PackedInt32Array:
-	var kernel := Native.kernel(self)
-	if kernel != null:
-		return kernel.call(&"flood", cells, width, height, from.x, from.y)  # perf-lint: allow dynamic_call GSSimProcgen is made through ClassDB (optional library)
-	var seen := PackedByteArray()
-	seen.resize(width * height)
-	var out := PackedInt32Array()
-	if not in_bounds(from.x, from.y) or not is_walkable(from.x, from.y):
-		return out
-
-	var queue := PackedInt32Array([from.y * width + from.x])
-	seen[from.y * width + from.x] = 1
-	var head := 0
-	while head < queue.size():
-		var idx := queue[head]
-		head += 1
-		out.append(idx)
-		var x := idx % width
-		var y := idx / width
-		for d in NEIGHBOURS:
-			var nx := x + d.x
-			var ny := y + d.y
-			if not in_bounds(nx, ny):
-				continue
-			var n := ny * width + nx
-			if seen[n] == 1 or not is_walkable(nx, ny):
-				continue
-			seen[n] = 1
-			queue.append(n)
-	return out
+	return GSSimProcgen.flood(cells, width, height, from.x, from.y)
 
 
 func cell_of_index(index: int) -> Vector2i:
@@ -189,25 +143,7 @@ func cell_of_index(index: int) -> Vector2i:
 ## orders — that bug gave two clients two different wire ids for one message type and was
 ## only visible once a real browser connected.
 func fingerprint() -> String:
-	var ctx := HashingContext.new()
-	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(("%d:%d|" % [width, height]).to_utf8_buffer())
-	# update() errors on empty input -- GameSpice Cloud found that hashing an empty schema -- so
-	# an empty grid contributes its header and nothing else.
-	if not cells.is_empty():
-		ctx.update(cells)
-	var parts := PackedStringArray()
-	for r in rooms:
-		parts.append("r%d,%d,%d,%d" % [r.position.x, r.position.y, r.size.x, r.size.y])
-	for l in links:
-		parts.append("l%d,%d" % [l.x, l.y])
-	for m in markers:
-		var cell: Vector2i = m.get("cell", Vector2i.ZERO)
-		parts.append("m%s,%d,%d" % [str(m.get("kind", "")), cell.x, cell.y])
-	var joined := "|".join(parts)
-	if not joined.is_empty():
-		ctx.update(joined.to_utf8_buffer())
-	return ctx.finish().hex_encode()
+	return GSSimProcgen.fingerprint(self)
 
 
 func describe_lines() -> PackedStringArray:

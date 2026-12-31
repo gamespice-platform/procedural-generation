@@ -19,8 +19,6 @@ extends GSProcGenStep
 ##
 ## Failing here is not a crash. [GSProcGenPipeline] catches it and tries another seed.
 
-const Native := preload("../core/gs_procgen_native.gd")
-
 ## The marker the flood starts from.
 @export var from_kind: StringName = &"spawn"
 
@@ -54,83 +52,4 @@ func _fingerprint_keys() -> PackedStringArray:
 
 
 func apply(doc: GSProcGenDoc, _stream: GSProcGenRandom) -> GSResult:
-	var starts := doc.markers_of(from_kind)
-	if starts.is_empty():
-		return GSResult.fail(
-			GSError.CODE_STATE,
-			"nothing to flood from: no '%s' marker" % from_kind,
-			"a validate step placed after nothing that places a start has nothing to check"
-		)
-
-	var start: Vector2i = starts[0].get("cell", Vector2i.ZERO)
-	if not doc.is_walkable(start.x, start.y):
-		return GSResult.fail(
-			GSError.CODE_STATE,
-			"the '%s' marker is inside a wall" % from_kind,
-			"at %d,%d" % [start.x, start.y]
-		)
-
-	var reached := doc.reachable_from(start)
-	var reachable: Dictionary[int, bool] = {}
-	for idx in reached:
-		reachable[idx] = true
-
-	var kernel := Native.kernel(doc)
-	var walkable := _walkable(doc, kernel)
-	if walkable > 0:
-		var fraction := float(reached.size()) / float(walkable)
-		if fraction < min_connected_fraction:
-			return GSResult.fail(
-				GSError.CODE_STATE,
-				"only %.0f%% of the walkable space is reachable" % (fraction * 100.0),
-				"a map that is connected and mostly wasted reads as a generator making small maps"
-			)
-
-	for m in doc.markers:
-		var kind := StringName(str(m.get("kind", "")))
-		if not must_reach.is_empty() and not must_reach.has(kind):
-			continue
-		var cell: Vector2i = m.get("cell", Vector2i.ZERO)
-		var idx := cell.y * doc.width + cell.x
-		if not reachable.has(idx):
-			return GSResult.fail(
-				GSError.CODE_STATE,
-				"'%s' at %d,%d cannot be reached from the start" % [kind, cell.x, cell.y]
-			)
-
-	if fill_unreachable:
-		var filled := _seal(doc, kernel, reached, walkable, reachable)
-		if filled > 0:
-			doc.meta["unreachable_filled"] = filled
-
-	doc.meta["reachable_cells"] = reached.size()
-	return GSResult.success(null)
-
-
-func _walkable(doc: GSProcGenDoc, kernel: Object) -> int:
-	if kernel != null:
-		return kernel.call(&"walkable", doc.cells)  # perf-lint: allow dynamic_call GSSimProcgen is made through ClassDB (optional library)
-	var walkable := 0
-	for y in range(doc.height):
-		for x in range(doc.width):
-			if doc.is_walkable(x, y):
-				walkable += 1
-	return walkable
-
-
-## Fills the walkable cells outside [param reached] and answers how many. [param reachable] is the same set, keyed.
-func _seal(doc: GSProcGenDoc, kernel: Object, reached: PackedInt32Array, walkable: int, reachable: Dictionary[int, bool]) -> int:
-	if kernel != null:
-		if walkable > reached.size():
-			doc.cells = kernel.call(&"seal", doc.cells, reached)  # perf-lint: allow dynamic_call GSSimProcgen is made through ClassDB (optional library)
-		return walkable - reached.size()
-	var filled := 0
-	for y in range(doc.height):
-		for x in range(doc.width):
-			if not doc.is_walkable(x, y):
-				continue
-			if reachable.has(y * doc.width + x):
-				continue
-			doc.set_at(x, y, GSProcGenDoc.SOLID)
-			filled += 1
-	return filled
+	return _answer(GSSimProcgen.validate(self, doc))

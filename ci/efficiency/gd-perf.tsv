@@ -17,8 +17,6 @@ addons/gs_procedural_generation/core/gs_procgen_random.gd::pick::untyped_array	1
 addons/gs_procedural_generation/core/gs_procgen_random.gd::shuffled::untyped_array	1
 addons/gs_procedural_generation/core/gs_procgen_step.gd::fingerprint::alloc	1
 addons/gs_procedural_generation/core/gs_procgen_step.gd::fingerprint::string_build	2
-addons/gs_procedural_generation/runtime/gs_procgen_runner.gd::_process::emit_in_loop	1
-addons/gs_procedural_generation/runtime/gs_procgen_runner.gd::_process::string_build	1
 addons/gs_procedural_generation/runtime/gs_procgen_runner.gd::begin::dynamic_call	2
 addons/gs_procedural_generation/steps/gs_procgen_cave.gd::_fingerprint_keys::alloc	1
 addons/gs_procedural_generation/steps/gs_procgen_cave.gd::apply::alloc	1
@@ -26,7 +24,6 @@ addons/gs_procedural_generation/steps/gs_procgen_cave.gd::apply::string_build	1
 addons/gs_procedural_generation/steps/gs_procgen_connect.gd::_fingerprint_keys::alloc	1
 addons/gs_procedural_generation/steps/gs_procgen_connect.gd::apply::alloc	1
 addons/gs_procedural_generation/steps/gs_procgen_markers.gd::_fingerprint_keys::alloc	1
-addons/gs_procedural_generation/steps/gs_procgen_markers.gd::_too_close::dynamic_call	1
 addons/gs_procedural_generation/steps/gs_procgen_markers.gd::apply::alloc	2
 addons/gs_procedural_generation/steps/gs_procgen_markers.gd::apply::string_build	2
 addons/gs_procedural_generation/steps/gs_procgen_rooms.gd::_fingerprint_keys::alloc	1

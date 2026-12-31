@@ -36,6 +36,14 @@ func apply(_doc: GSProcGenDoc, _stream: GSProcGenRandom) -> GSResult:
 	return GSResult.fail(GSError.CODE_UNSUPPORTED, "this step does nothing")
 
 
+## The result of one of this addon's own steps, which GameSpice Sim runs: [param refusal] is empty, or a message and
+## its detail.
+static func _answer(refusal: PackedStringArray) -> GSResult:
+	if refusal.is_empty():
+		return GSResult.success(null)
+	return GSResult.fail(GSError.CODE_STATE, refusal[0], refusal[1])
+
+
 ## Checked before a run starts, so a malformed pipeline fails at boot.
 func validate() -> GSResult:
 	return GSResult.success(null)
