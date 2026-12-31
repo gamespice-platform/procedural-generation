@@ -2,6 +2,8 @@
 
 Generated levels as an ordered pipeline of deterministic steps, with a validator that rejects maps nobody could finish.
 
+Requires Godot 4.7+.
+
 The pipeline produces a document (`GSProcGenDoc`: a grid, rooms, links and markers), not nodes. Your game turns the document into a world. This means:
 
 - Two machines can agree on a map by comparing a seed and `fingerprint()`.
