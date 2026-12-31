@@ -1,5 +1,5 @@
 class_name GSProcGenRunner
-extends Node
+extends GSSimProcgenRunnerNode
 
 ## Runs a pipeline, either all at once or a step per frame.
 ##
@@ -21,6 +21,7 @@ extends Node
 ## and the one thing worse than a slow generator is one that can be observed half-done.
 
 const CHANNEL := "procgen"
+var _result_type: Script = GSResult
 
 ## A step is about to run. [param index] of [param total].
 signal step_started(name: StringName, index: int, total: int)
@@ -100,35 +101,6 @@ func _begin_attempt() -> void:
 	_doc.meta["pipeline"] = String(pipeline.pipeline_name)
 	_root = GSProcGenRandom.new(attempt_seed, pipeline.pipeline_name)
 	_index = 0
-
-
-func _process(_delta: float) -> void:
-	if not _running:
-		return
-	_started_ms = Time.get_ticks_msec()
-
-	while _index < pipeline.steps.size():
-		var step := pipeline.steps[_index]
-		_index += 1
-		if step == null or not step.enabled:
-			continue
-
-		step_started.emit(step.step_name, _index, pipeline.steps.size())
-		var res := step.apply(_doc, _root.stream(step.step_name))
-		if not res.ok:
-			_on_attempt_failed(res.wrap("step '%s'" % step.step_name))
-			return
-
-		# Between steps, never inside one. Half a carving pass is a document with a
-		# partial room in it, and a half-generated document is the one thing worse than a
-		# slow generator.
-		if Time.get_ticks_msec() - _started_ms >= frame_budget_ms:
-			return
-
-	_running = false
-	set_process(false)
-	_doc.meta["fingerprint"] = _doc.fingerprint()
-	finished.emit(_doc, GSResult.success(_doc))
 
 
 func _on_attempt_failed(res: GSResult) -> void:
