@@ -38,6 +38,7 @@ func apply(_doc: GSProcGenDoc, _stream: GSProcGenRandom) -> GSResult:
 
 ## The result of one of this addon's own steps, which GameSpice Sim runs: [param refusal] is empty, or a message and
 ## its detail.
+# hot-script: rules runs when maps are listed, built, baked or loaded. Per-tick work here: WRITE IT IN RUST.
 static func _answer(refusal: PackedStringArray) -> GSResult:
 	if refusal.is_empty():
 		return GSResult.success(null)
