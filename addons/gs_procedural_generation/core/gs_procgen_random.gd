@@ -51,6 +51,7 @@ func at(index: int) -> int:
 	return _s.at(index)
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func unit_at(index: int) -> float:
 	return _s.unit_at(index)
 
